@@ -1,0 +1,1567 @@
+<!--
+Tecnológico Nacional de México
+Instituto Tecnológico Superior de Jerez
+Ingeniería en Sistemas Computacionales
+Proyecto Final: D3.js
+Alumno: Jose Luis Sánchez Reyna
+Grupo: Séptimo Semestre
+Número del control: 23070109
+Fecha: 2 de dicienbre del 2026
+-->
+
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ECO-SYSTEM | Digital Ecosystem</title>
+
+    <!-- Librería D3.js versión 7 -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #08120f;
+            color: white;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 22px 35px;
+            background: #101e18;
+            border-bottom: 1px solid #263c30;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: #8df5a7;
+        }
+
+        .logo span {
+            color: white;
+        }
+
+        .status {
+            color: #8df5a7;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .statistics {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .stat-card {
+            background: #13241b;
+            border: 1px solid #294534;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .stat-title {
+            font-size: 12px;
+            color: #91a99a;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            font-size: 29px;
+            font-weight: bold;
+        }
+
+        .green {
+            color: #71ed96;
+        }
+
+        .red {
+            color: #ff7474;
+        }
+
+        .yellow {
+            color: #e8e875;
+        }
+
+        .blue {
+            color: #72caff;
+        }
+
+        .purple {
+            color: #c49aff;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+        }
+
+        .ecosystem-panel {
+            background: #102019;
+            border: 1px solid #294534;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 20px;
+            border-bottom: 1px solid #294534;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-header h2 {
+            font-size: 17px;
+            letter-spacing: 1px;
+        }
+
+        .simulation-label {
+            color: #8df5a7;
+            font-size: 12px;
+        }
+
+        #ecosystem {
+            width: 100%;
+            display: block;
+            background:
+                radial-gradient(circle at center, #183526 0%, #0b1912 80%);
+        }
+
+        .controls-panel {
+            background: #13241b;
+            border: 1px solid #294534;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .controls-panel h2 {
+            font-size: 17px;
+            margin-bottom: 22px;
+            letter-spacing: 1px;
+        }
+
+        .control-group {
+            margin-bottom: 24px;
+        }
+
+        .control-group h3 {
+            font-size: 12px;
+            color: #91a99a;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 9px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.15);
+        }
+
+        .plant-button {
+            background: #285d3c;
+            color: #a8ffbd;
+        }
+
+        .herbivore-button {
+            background: #22516c;
+            color: #9bdbff;
+        }
+
+        .predator-button {
+            background: #702d37;
+            color: #ffaaaa;
+        }
+
+        .pause-button {
+            background: #d6a83b;
+            color: #191307;
+        }
+
+        .reset-button {
+            background: #49334f;
+            color: #e8c4ff;
+        }
+
+        .speed-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: #8df5a7;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 18px 20px;
+            border-top: 1px solid #294534;
+            color: #b4c8b9;
+            font-size: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .bottom-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .info-card {
+            background: #13241b;
+            border: 1px solid #294534;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .info-card h3 {
+            font-size: 14px;
+            margin-bottom: 18px;
+            letter-spacing: 1px;
+        }
+
+        .population-row {
+            margin-bottom: 15px;
+        }
+
+        .population-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            margin-bottom: 7px;
+            color: #b5c8ba;
+        }
+
+        .bar-background {
+            height: 9px;
+            background: #26382c;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+
+        .history-text {
+            color: #9eb3a3;
+            font-size: 12px;
+            line-height: 1.8;
+            max-height: 115px;
+            overflow-y: auto;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #668171;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        @media(max-width: 1000px) {
+
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .statistics {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+        }
+
+        @media(max-width: 600px) {
+
+            header {
+                padding: 18px;
+            }
+
+            .statistics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .bottom-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 12px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+
+        <div class="logo">
+            ECO<span>-SYSTEM</span>
+        </div>
+
+        <div class="status" id="status">
+            ● ECOSYSTEM ONLINE
+        </div>
+
+    </header>
+
+
+    <main class="container">
+
+        <!-- ESTADÍSTICAS PRINCIPALES -->
+
+        <section class="statistics">
+
+            <div class="stat-card">
+                <div class="stat-title">🌱 Plantas</div>
+                <div class="stat-value green" id="plantCount">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">🐇 Herbívoros</div>
+                <div class="stat-value blue" id="herbivoreCount">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">🐺 Depredadores</div>
+                <div class="stat-value red" id="predatorCount">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">🌍 Población total</div>
+                <div class="stat-value yellow" id="totalCount">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">⏱️ Tiempo</div>
+                <div class="stat-value purple" id="timeCount">0s</div>
+            </div>
+
+        </section>
+
+
+        <section class="main-layout">
+
+            <!-- ESCENARIO DEL ECOSISTEMA -->
+
+            <div class="ecosystem-panel">
+
+                <div class="panel-header">
+
+                    <h2>ECOSYSTEM ENVIRONMENT</h2>
+
+                    <div class="simulation-label" id="simulationStatus">
+                        SIMULATION ACTIVE
+                    </div>
+
+                </div>
+
+                <svg id="ecosystem" viewBox="0 0 900 560">
+
+                </svg>
+
+                <div class="legend">
+
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:#75e68a"></div>
+                        Vegetación
+                    </div>
+
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:#69caff"></div>
+                        Herbívoros
+                    </div>
+
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:#ff6666"></div>
+                        Depredadores
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- PANEL DE CONTROL -->
+
+            <aside class="controls-panel">
+
+                <h2>CONTROL CENTER</h2>
+
+                <div class="control-group">
+
+                    <h3>Agregar organismos</h3>
+
+                    <button class="plant-button" id="addPlants">
+                        + Agregar plantas
+                    </button>
+
+                    <button class="herbivore-button" id="addHerbivores">
+                        + Agregar herbívoros
+                    </button>
+
+                    <button class="predator-button" id="addPredators">
+                        + Agregar depredadores
+                    </button>
+
+                </div>
+
+
+                <div class="control-group">
+
+                    <h3>Simulación</h3>
+
+                    <button class="pause-button" id="pauseButton">
+                        PAUSAR SIMULACIÓN
+                    </button>
+
+                    <button class="reset-button" id="resetButton">
+                        REINICIAR ECOSISTEMA
+                    </button>
+
+                </div>
+
+
+                <div class="control-group">
+
+                    <h3>Velocidad del ecosistema</h3>
+
+                    <div class="speed-label">
+
+                        <span>Velocidad</span>
+
+                        <span id="speedValue">1.0x</span>
+
+                    </div>
+
+                    <input
+                        type="range"
+                        id="speedControl"
+                        min="0.5"
+                        max="3"
+                        step="0.5"
+                        value="1"
+                    >
+
+                </div>
+
+
+                <div class="control-group">
+
+                    <h3>Información</h3>
+
+                    <p style="font-size:12px; color:#91a99a; line-height:1.8;">
+
+                        Los herbívoros consumen plantas para obtener energía.
+
+                        Los depredadores cazan herbívoros.
+
+                        Los organismos pueden reproducirse cuando tienen
+                        suficiente energía.
+
+                    </p>
+
+                </div>
+
+            </aside>
+
+        </section>
+
+
+        <!-- INFORMACIÓN INFERIOR -->
+
+        <section class="bottom-layout">
+
+            <div class="info-card">
+
+                <h3>POPULATION DISTRIBUTION</h3>
+
+                <div class="population-row">
+
+                    <div class="population-label">
+                        <span>Vegetación</span>
+                        <span id="plantPercentage">0%</span>
+                    </div>
+
+                    <div class="bar-background">
+                        <div class="bar-fill"
+                             id="plantBar"
+                             style="background:#75e68a; width:0%">
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="population-row">
+
+                    <div class="population-label">
+                        <span>Herbívoros</span>
+                        <span id="herbivorePercentage">0%</span>
+                    </div>
+
+                    <div class="bar-background">
+                        <div class="bar-fill"
+                             id="herbivoreBar"
+                             style="background:#69caff; width:0%">
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="population-row">
+
+                    <div class="population-label">
+                        <span>Depredadores</span>
+                        <span id="predatorPercentage">0%</span>
+                    </div>
+
+                    <div class="bar-background">
+                        <div class="bar-fill"
+                             id="predatorBar"
+                             style="background:#ff6666; width:0%">
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="info-card">
+
+                <h3>ECOSYSTEM EVENTS</h3>
+
+                <div class="history-text" id="eventHistory">
+
+                    <div>● Sistema ecológico inicializado.</div>
+                    <div>● Esperando interacciones biológicas...</div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+
+        ECO-SYSTEM DIGITAL SIMULATOR | POWERED BY D3.JS V7
+
+    </footer>
+
+
+    <script>
+
+        // ==========================================
+        // 1. CONFIGURACIÓN GENERAL
+        // ==========================================
+
+        const WIDTH = 900;
+        const HEIGHT = 560;
+
+        const svg = d3.select("#ecosystem");
+
+        let plants = [];
+        let herbivores = [];
+        let predators = [];
+
+        let paused = false;
+
+        let simulationSpeed = 1;
+
+        let simulationTime = 0;
+
+        let nextId = 0;
+
+        let animationTimer;
+
+        let lastUpdate = Date.now();
+
+        // Escala para convertir la energía de los organismos
+        // en tamaños visuales.
+        const energyScale = d3.scaleLinear()
+            .domain([0, 150])
+            .range([3, 11])
+            .clamp(true);
+
+
+        // Generador de posiciones aleatorias dentro del escenario.
+        const randomX = d3.randomUniform(25, WIDTH - 25);
+
+        const randomY = d3.randomUniform(25, HEIGHT - 25);
+
+
+        // ==========================================
+        // 2. CREACIÓN DE ORGANISMOS
+        // ==========================================
+
+
+        // Crea una planta con una posición aleatoria.
+        function createPlant() {
+
+            return {
+
+                id: nextId++,
+
+                x: randomX(),
+
+                y: randomY(),
+
+                energy: 100,
+
+                radius: 5
+
+            };
+
+        }
+
+
+        // Crea un herbívoro con energía inicial y movimiento.
+        function createHerbivore() {
+
+            return {
+
+                id: nextId++,
+
+                x: randomX(),
+
+                y: randomY(),
+
+                energy: 100,
+
+                vx: 0,
+
+                vy: 0,
+
+                speed: 1.3,
+
+                radius: 7
+
+            };
+
+        }
+
+
+        // Crea un depredador con mayor tamaño y velocidad.
+        function createPredator() {
+
+            return {
+
+                id: nextId++,
+
+                x: randomX(),
+
+                y: randomY(),
+
+                energy: 120,
+
+                vx: 0,
+
+                vy: 0,
+
+                speed: 1.7,
+
+                radius: 9
+
+            };
+
+        }
+
+
+        // ==========================================
+        // 3. INICIALIZACIÓN DEL ECOSISTEMA
+        // ==========================================
+
+
+        // Genera la población inicial de los tres tipos de organismos.
+        function initializeEcosystem() {
+
+            plants = [];
+            herbivores = [];
+            predators = [];
+
+            nextId = 0;
+
+            simulationTime = 0;
+
+            for (let i = 0; i < 75; i++) {
+
+                plants.push(createPlant());
+
+            }
+
+            for (let i = 0; i < 22; i++) {
+
+                herbivores.push(createHerbivore());
+
+            }
+
+            for (let i = 0; i < 6; i++) {
+
+                predators.push(createPredator());
+
+            }
+
+            addEvent("Nuevo ecosistema generado.");
+
+            renderEcosystem();
+
+            updateStatistics();
+
+        }
+
+
+        // ==========================================
+        // 4. MOVIMIENTO DE LOS ORGANISMOS
+        // ==========================================
+
+
+        // Calcula la distancia entre dos organismos.
+        function calculateDistance(a, b) {
+
+            let dx = a.x - b.x;
+
+            let dy = a.y - b.y;
+
+            return Math.sqrt(dx * dx + dy * dy);
+
+        }
+
+
+        // Busca el organismo más cercano de una lista.
+        function findNearest(organism, list) {
+
+            let nearest = null;
+
+            let shortestDistance = Infinity;
+
+            for (let i = 0; i < list.length; i++) {
+
+                let distance = calculateDistance(
+                    organism,
+                    list[i]
+                );
+
+                if (distance < shortestDistance) {
+
+                    shortestDistance = distance;
+
+                    nearest = list[i];
+
+                }
+
+            }
+
+            return nearest;
+
+        }
+
+
+        // Mueve un organismo hacia una posición determinada.
+        function moveTowards(organism, target, speed) {
+
+            if (target === null) {
+
+                return;
+
+            }
+
+            let dx = target.x - organism.x;
+
+            let dy = target.y - organism.y;
+
+            let distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance > 0) {
+
+                organism.x += (dx / distance) * speed;
+
+                organism.y += (dy / distance) * speed;
+
+            }
+
+        }
+
+
+        // Mantiene los organismos dentro de los límites del escenario.
+        function keepInside(organism) {
+
+            organism.x = Math.max(
+                10,
+                Math.min(WIDTH - 10, organism.x)
+            );
+
+            organism.y = Math.max(
+                10,
+                Math.min(HEIGHT - 10, organism.y)
+            );
+
+        }
+
+
+        // ==========================================
+        // 5. COMPORTAMIENTO DE LOS HERBÍVOROS
+        // ==========================================
+
+
+        // Los herbívoros buscan plantas cercanas para alimentarse.
+        function updateHerbivores() {
+
+            for (let i = 0; i < herbivores.length; i++) {
+
+                let animal = herbivores[i];
+
+                let nearestPlant = findNearest(
+                    animal,
+                    plants
+                );
+
+                if (nearestPlant !== null) {
+
+                    moveTowards(
+                        animal,
+                        nearestPlant,
+                        animal.speed * simulationSpeed
+                    );
+
+                    // Si el herbívoro alcanza una planta,
+                    // la consume y recupera energía.
+                    if (calculateDistance(animal, nearestPlant) < 12) {
+
+                        animal.energy += 35;
+
+                        plants = plants.filter(function(plant) {
+
+                            return plant.id !== nearestPlant.id;
+
+                        });
+
+                    }
+
+                } else {
+
+                    // Si no encuentra alimento, se mueve aleatoriamente.
+                    animal.x += (Math.random() - 0.5) * 3;
+
+                    animal.y += (Math.random() - 0.5) * 3;
+
+                }
+
+                // Cada movimiento consume energía.
+                animal.energy -= 0.12 * simulationSpeed;
+
+                keepInside(animal);
+
+            }
+
+        }
+
+
+        // ==========================================
+        // 6. COMPORTAMIENTO DE LOS DEPREDADORES
+        // ==========================================
+
+
+        // Los depredadores persiguen al herbívoro más cercano.
+        function updatePredators() {
+
+            for (let i = 0; i < predators.length; i++) {
+
+                let predator = predators[i];
+
+                let nearestHerbivore = findNearest(
+                    predator,
+                    herbivores
+                );
+
+                if (nearestHerbivore !== null) {
+
+                    moveTowards(
+                        predator,
+                        nearestHerbivore,
+                        predator.speed * simulationSpeed
+                    );
+
+                    // Si alcanza al herbívoro, lo caza y obtiene energía.
+                    if (calculateDistance(
+                        predator,
+                        nearestHerbivore
+                    ) < 15) {
+
+                        predator.energy += 55;
+
+                        herbivores = herbivores.filter(function(animal) {
+
+                            return animal.id !== nearestHerbivore.id;
+
+                        });
+
+                        addEvent("Un depredador cazó un herbívoro.");
+
+                    }
+
+                } else {
+
+                    // Sin presas disponibles, el depredador deambula.
+                    predator.x += (Math.random() - 0.5) * 3;
+
+                    predator.y += (Math.random() - 0.5) * 3;
+
+                }
+
+                // La actividad del depredador consume energía.
+                predator.energy -= 0.18 * simulationSpeed;
+
+                keepInside(predator);
+
+            }
+
+        }
+
+
+        // ==========================================
+        // 7. REPRODUCCIÓN
+        // ==========================================
+
+
+        // Permite que los herbívoros se reproduzcan al acumular energía.
+        function reproduceHerbivores() {
+
+            let newHerbivores = [];
+
+            for (let i = 0; i < herbivores.length; i++) {
+
+                let animal = herbivores[i];
+
+                if (animal.energy >= 150 && herbivores.length + newHerbivores.length < 150) {
+
+                    animal.energy -= 65;
+
+                    let baby = createHerbivore();
+
+                    baby.x = animal.x + (Math.random() - 0.5) * 25;
+
+                    baby.y = animal.y + (Math.random() - 0.5) * 25;
+
+                    newHerbivores.push(baby);
+
+                    addEvent("Nació un nuevo herbívoro.");
+
+                }
+
+            }
+
+            herbivores = herbivores.concat(newHerbivores);
+
+        }
+
+
+        // Permite que los depredadores se reproduzcan cuando tienen alimento.
+        function reproducePredators() {
+
+            let newPredators = [];
+
+            for (let i = 0; i < predators.length; i++) {
+
+                let animal = predators[i];
+
+                if (animal.energy >= 190 && predators.length + newPredators.length < 60) {
+
+                    animal.energy -= 80;
+
+                    let baby = createPredator();
+
+                    baby.x = animal.x + (Math.random() - 0.5) * 25;
+
+                    baby.y = animal.y + (Math.random() - 0.5) * 25;
+
+                    newPredators.push(baby);
+
+                    addEvent("Nació un nuevo depredador.");
+
+                }
+
+            }
+
+            predators = predators.concat(newPredators);
+
+        }
+
+
+        // ==========================================
+        // 8. MORTALIDAD
+        // ==========================================
+
+
+        // Elimina organismos que pierden toda su energía.
+        function checkMortality() {
+
+            let oldHerbivoreCount = herbivores.length;
+
+            let oldPredatorCount = predators.length;
+
+            herbivores = herbivores.filter(function(animal) {
+
+                return animal.energy > 0;
+
+            });
+
+            predators = predators.filter(function(animal) {
+
+                return animal.energy > 0;
+
+            });
+
+            if (herbivores.length < oldHerbivoreCount) {
+
+                addEvent("Un herbívoro murió por falta de alimento.");
+
+            }
+
+            if (predators.length < oldPredatorCount) {
+
+                addEvent("Un depredador murió por falta de alimento.");
+
+            }
+
+        }
+
+
+        // ==========================================
+        // 9. REGENERACIÓN DE VEGETACIÓN
+        // ==========================================
+
+
+        // Genera nuevas plantas periódicamente para recuperar los recursos.
+        function regeneratePlants() {
+
+            if (plants.length < 130 && Math.random() < 0.12) {
+
+                let amount = Math.floor(Math.random() * 3) + 1;
+
+                for (let i = 0; i < amount; i++) {
+
+                    plants.push(createPlant());
+
+                }
+
+            }
+
+        }
+
+
+        // ==========================================
+        // 10. VISUALIZACIÓN CON D3.JS
+        // ==========================================
+
+
+        // Actualiza los elementos SVG para representar los organismos.
+        function renderEcosystem() {
+
+            // Selecciona todos los círculos de plantas y actualiza sus datos.
+            let plantSelection = svg.selectAll(".plant")
+                .data(plants, function(d) {
+
+                    return d.id;
+
+                });
+
+            // Elimina los círculos que ya no tienen un organismo asociado.
+            plantSelection.exit()
+                .transition()
+                .duration(200)
+                .attr("r", 0)
+                .remove();
+
+            // Agrega círculos para las plantas nuevas.
+            let plantEnter = plantSelection.enter()
+                .append("circle")
+                .attr("class", "plant")
+                .attr("r", 0)
+                .attr("fill", "#75e68a")
+                .attr("opacity", 0.9);
+
+            // Combina los elementos nuevos con los existentes.
+            plantSelection = plantEnter.merge(plantSelection);
+
+            // Actualiza la posición y el tamaño de las plantas.
+            plantSelection
+                .attr("cx", function(d) {
+
+                    return d.x;
+
+                })
+                .attr("cy", function(d) {
+
+                    return d.y;
+
+                })
+                .transition()
+                .duration(100)
+                .attr("r", 5);
+
+
+            // Selecciona y actualiza los herbívoros.
+            let herbivoreSelection = svg.selectAll(".herbivore")
+                .data(herbivores, function(d) {
+
+                    return d.id;
+
+                });
+
+            // Elimina los herbívoros que han desaparecido.
+            herbivoreSelection.exit()
+                .transition()
+                .duration(200)
+                .attr("r", 0)
+                .remove();
+
+            // Crea los círculos de los nuevos herbívoros.
+            let herbivoreEnter = herbivoreSelection.enter()
+                .append("circle")
+                .attr("class", "herbivore")
+                .attr("r", 0)
+                .attr("fill", "#69caff")
+                .attr("stroke", "#d2f2ff")
+                .attr("stroke-width", 1.5);
+
+            // Combina los elementos nuevos con los anteriores.
+            herbivoreSelection = herbivoreEnter.merge(herbivoreSelection);
+
+            // Actualiza la posición y el tamaño de los herbívoros.
+            herbivoreSelection
+                .attr("cx", function(d) {
+
+                    return d.x;
+
+                })
+                .attr("cy", function(d) {
+
+                    return d.y;
+
+                })
+                .transition()
+                .duration(100)
+                .attr("r", function(d) {
+
+                    return energyScale(d.energy);
+
+                });
+
+
+            // Selecciona y actualiza los depredadores.
+            let predatorSelection = svg.selectAll(".predator")
+                .data(predators, function(d) {
+
+                    return d.id;
+
+                });
+
+            // Elimina los depredadores que han desaparecido.
+            predatorSelection.exit()
+                .transition()
+                .duration(200)
+                .attr("r", 0)
+                .remove();
+
+            // Crea círculos para los nuevos depredadores.
+            let predatorEnter = predatorSelection.enter()
+                .append("circle")
+                .attr("class", "predator")
+                .attr("r", 0)
+                .attr("fill", "#ff6666")
+                .attr("stroke", "#ffc0c0")
+                .attr("stroke-width", 2);
+
+            // Combina los elementos nuevos con los anteriores.
+            predatorSelection = predatorEnter.merge(predatorSelection);
+
+            // Actualiza la posición y el tamaño de los depredadores.
+            predatorSelection
+                .attr("cx", function(d) {
+
+                    return d.x;
+
+                })
+                .attr("cy", function(d) {
+
+                    return d.y;
+
+                })
+                .transition()
+                .duration(100)
+                .attr("r", function(d) {
+
+                    return energyScale(d.energy) + 2;
+
+                });
+
+
+        }
+
+
+        // ==========================================
+        // 11. ESTADÍSTICAS
+        // ==========================================
+
+
+        // Actualiza los contadores de población y tiempo.
+        function updateStatistics() {
+
+            let total = plants.length +
+                        herbivores.length +
+                        predators.length;
+
+            d3.select("#plantCount")
+                .text(plants.length);
+
+            d3.select("#herbivoreCount")
+                .text(herbivores.length);
+
+            d3.select("#predatorCount")
+                .text(predators.length);
+
+            d3.select("#totalCount")
+                .text(total);
+
+            d3.select("#timeCount")
+                .text(Math.floor(simulationTime) + "s");
+
+
+            // Calcula el porcentaje de cada población respecto al total.
+            let plantPercentage = total > 0
+                ? (plants.length / total) * 100
+                : 0;
+
+            let herbivorePercentage = total > 0
+                ? (herbivores.length / total) * 100
+                : 0;
+
+            let predatorPercentage = total > 0
+                ? (predators.length / total) * 100
+                : 0;
+
+
+            // Actualiza las barras de distribución de población.
+            d3.select("#plantBar")
+                .style("width", plantPercentage + "%");
+
+            d3.select("#herbivoreBar")
+                .style("width", herbivorePercentage + "%");
+
+            d3.select("#predatorBar")
+                .style("width", predatorPercentage + "%");
+
+
+            // Actualiza los porcentajes mostrados.
+            d3.select("#plantPercentage")
+                .text(plantPercentage.toFixed(1) + "%");
+
+            d3.select("#herbivorePercentage")
+                .text(herbivorePercentage.toFixed(1) + "%");
+
+            d3.select("#predatorPercentage")
+                .text(predatorPercentage.toFixed(1) + "%");
+
+        }
+
+
+        // ==========================================
+        // 12. HISTORIAL DE EVENTOS
+        // ==========================================
+
+
+        // Agrega un mensaje al historial de acontecimientos.
+        function addEvent(message) {
+
+            let history = document.getElementById("eventHistory");
+
+            let newEvent = document.createElement("div");
+
+            newEvent.textContent = "● " + message;
+
+            history.prepend(newEvent);
+
+            while (history.children.length > 15) {
+
+                history.removeChild(history.lastChild);
+
+            }
+
+        }
+
+
+        // ==========================================
+        // 13. CICLO PRINCIPAL DE SIMULACIÓN
+        // ==========================================
+
+
+        // Ejecuta las reglas biológicas y actualiza el escenario.
+        function updateSimulation() {
+
+            if (paused) {
+
+                return;
+
+            }
+
+            let currentTime = Date.now();
+
+            let deltaTime = (currentTime - lastUpdate) / 1000;
+
+            lastUpdate = currentTime;
+
+            simulationTime += deltaTime * simulationSpeed;
+
+            updateHerbivores();
+
+            updatePredators();
+
+            reproduceHerbivores();
+
+            reproducePredators();
+
+            checkMortality();
+
+            regeneratePlants();
+
+            renderEcosystem();
+
+            updateStatistics();
+
+        }
+
+
+        // ==========================================
+        // 14. TEMPORIZADOR D3.JS
+        // ==========================================
+
+
+        // Crea un temporizador que ejecuta continuamente la simulación.
+        animationTimer = d3.timer(function() {
+
+            updateSimulation();
+
+        });
+
+
+        // ==========================================
+        // 15. CONTROLES INTERACTIVOS
+        // ==========================================
+
+
+        // Agrega nuevas plantas al ecosistema.
+        d3.select("#addPlants")
+            .on("click", function() {
+
+                for (let i = 0; i < 15; i++) {
+
+                    plants.push(createPlant());
+
+                }
+
+                addEvent("Se agregaron 15 plantas.");
+
+                renderEcosystem();
+
+                updateStatistics();
+
+            });
+
+
+        // Introduce nuevos herbívoros en el ecosistema.
+        d3.select("#addHerbivores")
+            .on("click", function() {
+
+                if (herbivores.length < 140) {
+
+                    for (let i = 0; i < 5; i++) {
+
+                        herbivores.push(createHerbivore());
+
+                    }
+
+                    addEvent("Se agregaron 5 herbívoros.");
+
+                    renderEcosystem();
+
+                    updateStatistics();
+
+                } else {
+
+                    addEvent("Se alcanzó el límite de herbívoros.");
+
+                }
+
+            });
+
+
+        // Introduce nuevos depredadores en el ecosistema.
+        d3.select("#addPredators")
+            .on("click", function() {
+
+                if (predators.length < 55) {
+
+                    for (let i = 0; i < 1; i++) {
+
+                        predators.push(createPredator());
+
+                    }
+
+                    addEvent("Se agregaron 1 depredador.");
+
+                    renderEcosystem();
+
+                    updateStatistics();
+
+                } else {
+
+                    addEvent("Se alcanzó el límite de depredadores.");
+
+                }
+
+            });
+
+
+        // Pausa o reanuda el temporizador de la simulación.
+        d3.select("#pauseButton")
+            .on("click", function() {
+
+                paused = !paused;
+
+                if (paused) {
+
+                    d3.select(this)
+                        .text("CONTINUAR SIMULACIÓN");
+
+                    d3.select("#simulationStatus")
+                        .text("SIMULATION PAUSED");
+
+                    d3.select("#status")
+                        .text("● SIMULATION PAUSED");
+
+                } else {
+
+                    d3.select(this)
+                        .text("PAUSAR SIMULACIÓN");
+
+                    d3.select("#simulationStatus")
+                        .text("SIMULATION ACTIVE");
+
+                    d3.select("#status")
+                        .text("● ECOSYSTEM ONLINE");
+
+                    lastUpdate = Date.now();
+
+                }
+
+            });
+
+
+        // Modifica la velocidad de reproducción del ecosistema.
+        d3.select("#speedControl")
+            .on("input", function() {
+
+                simulationSpeed = Number(this.value);
+
+                d3.select("#speedValue")
+                    .text(simulationSpeed.toFixed(1) + "x");
+
+            });
+
+
+        // Reinicia todos los organismos y genera un nuevo ecosistema.
+        d3.select("#resetButton")
+            .on("click", function() {
+
+                initializeEcosystem();
+
+                simulationTime = 0;
+
+                lastUpdate = Date.now();
+
+                addEvent("Simulación reiniciada.");
+
+            });
+
+
+        // ==========================================
+        // 16. INICIAR PROYECTO
+        // ==========================================
+
+
+        // Inicializa el ecosistema con sus poblaciones originales.
+        initializeEcosystem();
+
+
+    </script>
+
+</body>
+
+</html>
